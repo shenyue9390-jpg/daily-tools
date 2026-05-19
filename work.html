@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>接单工具箱 - 数据处理·文本·图片</title>
+<style>
+:root{--bg:#0f0f12;--card:#1a1a20;--card2:#22222b;--text:#eeeef2;--text2:#888896;--accent:#6366f1;--border:#2a2a35;--radius:14px;--radius-sm:10px;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:16px 16px 80px}
+.header{text-align:center;padding:24px 0 16px}
+.header h1{font-size:24px;font-weight:700;letter-spacing:-0.5px}
+.header .sub{color:var(--text2);font-size:12px;margin-top:4px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--accent2);text-decoration:none;font-size:13px;margin-bottom:12px}
+
+.tool-section{margin:16px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.tool-section h3{font-size:15px;margin-bottom:8px}
+.tool-section p.desc{font-size:11px;color:var(--text2);margin-bottom:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff;width:100%}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-warn{background:var(--warning);color:#000}
+
+.input{width:100%;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;outline:none}
+.input:focus{border-color:var(--accent)}
+textarea.input{resize:vertical;min-height:120px;font-family:"SF Mono","Menlo",monospace;font-size:13px;line-height:1.4}
+
+.result-box{padding:12px;background:var(--card2);border-radius:var(--radius-sm);border:1px solid var(--border);margin-top:8px;font-size:13px;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;font-family:"SF Mono","Menlo",monospace;line-height:1.5}
+
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.row>*{flex:1}
+
+.badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600}
+.badge-coin{background:rgba(245,158,11,.2);color:var(--warning)}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--success);color:#fff;padding:8px 20px;border-radius:99px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+.price-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:rgba(245,158,11,.15);color:var(--warning);font-size:11px;font-weight:600}
+.tip{font-size:11px;color:var(--text2);margin-top:6px;text-align:center}
+
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+th,td{padding:6px 8px;border:1px solid var(--border);text-align:left}
+th{background:var(--card2);font-weight:600}
+
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:border-color .2s;margin:8px 0}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--accent)}
+.drop-zone p{color:var(--text2);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <a href="./" class="back">← 返回工具箱</a>
+  <div class="header">
+    <h1>💼 接单工具箱</h1>
+    <p class="sub">数据处理·文本清洗·图片批处理 —— 接外包单必备</p>
+  </div>
+
+  <!-- CSV/JSON Converter -->
+  <div class="tool-section">
+    <h3>📊 CSV ↔ JSON 转换 <span class="price-tag">市场价 ¥5-20/单</span></h3>
+    <p class="desc">粘贴CSV或JSON数据，一键互转。可用于数据迁移、格式转换外包。</p>
+    <textarea class="input" id="csvJsonInput" placeholder="粘贴CSV数据:
+姓名,年龄,城市
+张三,25,北京
+李四,30,上海
+
+或JSON数据:
+[{'姓名':'张三','年龄':25,'城市':'北京'}]"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn btn-primary btn-sm" onclick="convertCSVtoJSON()">CSV → JSON</button>
+      <button class="btn btn-outline btn-sm" onclick="convertJSONtoCSV()">JSON → CSV</button>
+    </div>
+    <div class="result-box" id="csvJsonResult" style="display:none;"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:4px;width:100%;" id="copyCsvBtn" onclick="copyResult('csvJsonResult')" disabled>📋 复制结果</button>
+  </div>
+
+  <!-- Text Dedup & Sort -->
+  <div class="tool-section">
+    <h3>📝 文本去重排序 <span class="price-tag">市场价 ¥3-10/单</span></h3>
+    <p class="desc">批量文本去重、排序、过滤空行。适合处理客户提供的杂乱名单/关键词列表。</p>
+    <textarea class="input" id="textInput" placeholder="每行一个条目，例如:
+苹果
+香蕉
+苹果
+橙子
+香蕉
+西瓜"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn btn-primary btn-sm" onclick="dedupText()">去重</button>
+      <button class="btn btn-outline btn-sm" onclick="sortText('asc')">A→Z 排序</button>
+      <button class="btn btn-outline btn-sm" onclick="sortText('desc')">Z→A 排序</button>
+      <button class="btn btn-outline btn-sm" onclick="countText()">统计</button>
+    </div>
+    <div class="result-box" id="textResult" style="display:none;"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:4px;width:100%;" id="copyTextBtn" onclick="copyResult('textResult')" disabled>📋 复制结果</button>
+  </div>
+
+  <!-- Regex Replace -->
+  <div class="tool-section">
+    <h3>🔍 正则批量替换 <span class="price-tag">市场价 ¥5-15/单</span></h3>
+    <p class="desc">使用正则表达式批量查找替换文本。清洗日志、格式化数据、提取信息。</p>
+    <textarea class="input" id="regexInput" placeholder="输入要处理的文本..."></textarea>
+    <div class="row" style="margin-top:8px;">
+      <input class="input" id="regexPattern" placeholder="正则表达式，如: \\d{11}" style="flex:2;">
+      <input class="input" id="regexReplace" placeholder="替换为，如: ***" style="flex:1;">
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-sm" onclick="regexReplace()">替换</button>
+      <button class="btn btn-outline btn-sm" onclick="regexExtract()">提取匹配</button>
+      <button class="btn btn-outline btn-sm" onclick="regexTest()">测试正则</button>
+    </div>
+    <div class="result-box" id="regexResult" style="display:none;"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:4px;width:100%;" id="copyRegexBtn" onclick="copyResult('regexResult')" disabled>📋 复制结果</button>
+  </div>
+
+  <!-- SQL Formatter -->
+  <div class="tool-section">
+    <h3>🗄️ SQL/JSON 格式化 <span class="price-tag">市场价 ¥3-8/单</span></h3>
+    <p class="desc">美化压缩的SQL或JSON，使其可读。也支持压缩。</p>
+    <textarea class="input" id="sqlInput" placeholder="粘贴SQL语句或JSON数据..."></textarea>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn btn-primary btn-sm" onclick="formatSQL()">美化SQL</button>
+      <button class="btn btn-outline btn-sm" onclick="formatJSON()">美化JSON</button>
+      <button class="btn btn-outline btn-sm" onclick="minifyCode()">压缩</button>
+    </div>
+    <div class="result-box" id="sqlResult" style="display:none;"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:4px;width:100%;" id="copySqlBtn" onclick="copyResult('sqlResult')" disabled>📋 复制结果</button>
+  </div>
+
+  <!-- Column Extractor -->
+  <div class="tool-section">
+    <h3>📋 列提取/拼接 <span class="price-tag">市场价 ¥5-10/单</span></h3>
+    <p class="desc">从CSV/TSV中提取指定列，或拼接多列。常用于Excel数据整理外包。</p>
+    <textarea class="input" id="colInput" placeholder="粘贴CSV/TSV数据 (第一行为表头):
+姓名,电话,邮箱,地址
+张三,13800138000,zs@mail.com,北京
+李四,13900139000,ls@mail.com,上海"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <input class="input" id="colIndex" placeholder="提取列序号(从1开始)，如: 1,3" value="1,3" style="flex:1;">
+      <input class="input" id="colSep" placeholder="分隔符" value="," style="max-width:80px;">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="extractColumns()" style="width:100%;">提取指定列</button>
+    <div class="result-box" id="colResult" style="display:none;"></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:4px;width:100%;" id="copyColBtn" onclick="copyResult('colResult')" disabled>📋 复制结果</button>
+  </div>
+
+  <!-- Word Counter -->
+  <div class="tool-section">
+    <h3>📏 字数统计/字符统计 <span class="price-tag">免费</span></h3>
+    <p class="desc">统计中文字数、英文字数、字符数、行数。自媒体写作必备。</p>
+    <textarea class="input" id="wcInput" placeholder="输入或粘贴文本..." oninput="updateWordCount()"></textarea>
+    <div id="wcResult" style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;">
+      <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">中文字数: <b>0</b></span>
+      <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">总字符数: <b>0</b></span>
+      <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">英文单词: <b>0</b></span>
+      <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">行数: <b>0</b></span>
+    </div>
+  </div>
+
+  <!-- Image Tools Info -->
+  <div class="tool-section">
+    <h3>🖼️ 图片批处理 (客户端) <span class="price-tag">市场价 ¥10-50/单</span></h3>
+    <p class="desc">纯前端图片处理：批量缩放、格式转换(PNG→JPG/WebP)、压缩。无需上传服务器，隐私安全。</p>
+    <div class="drop-zone" id="imgDropZone" onclick="document.getElementById('imgInput').click()">
+      <p>📁 点击或拖拽图片到此处<br><span style="font-size:11px;">支持批量选择</span></p>
+      <input type="file" id="imgInput" multiple accept="image/*" style="display:none;" onchange="handleImages(this.files)">
+    </div>
+    <div id="imgPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+    <div class="row" style="margin-top:8px;">
+      <select class="input" id="imgFormat" style="flex:1;"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select>
+      <input class="input" id="imgQuality" placeholder="质量(0.1-1)" value="0.8" style="max-width:100px;" type="number" min="0.1" max="1" step="0.1">
+      <button class="btn btn-primary btn-sm" onclick="batchConvert()">批量转换</button>
+    </div>
+    <div class="result-box" id="imgResult" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === TOAST ===
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+
+// === COPY ===
+function copyResult(id){
+  const el=document.getElementById(id);
+  if(!el||!el.textContent.trim()){toast('无内容可复制');return}
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('已复制到剪贴板'));
+}
+
+function showResult(id,text,btnId){
+  const el=document.getElementById(id);
+  if(el){el.textContent=text;el.style.display='block'}
+  const btn=document.getElementById(btnId);
+  if(btn)btn.disabled=!text.trim();
+}
+
+// === CSV/JSON ===
+function convertCSVtoJSON(){
+  const input=document.getElementById('csvJsonInput').value.trim();
+  if(!input){toast('请粘贴数据');return}
+  try{
+    const lines=input.split('\n').filter(l=>l.trim());
+    const headers=lines[0].split(',').map(h=>h.trim());
+    const result=lines.slice(1).map(line=>{
+      const vals=line.split(',').map(v=>v.trim());
+      const obj={};
+      headers.forEach((h,i)=>{obj[h]=vals[i]||''});
+      return obj;
+    });
+    showResult('csvJsonResult',JSON.stringify(result,null,2),'copyCsvBtn');
+    toast(`转换完成: ${result.length} 条记录`);
+  }catch(e){toast('CSV格式错误，请检查');}
+}
+
+function convertJSONtoCSV(){
+  const input=document.getElementById('csvJsonInput').value.trim();
+  if(!input){toast('请粘贴数据');return}
+  try{
+    const data=JSON.parse(input);
+    const arr=Array.isArray(data)?data:[data];
+    if(!arr.length){toast('无数据');return}
+    const headers=Object.keys(arr[0]);
+    const lines=[headers.join(',')];
+    arr.forEach(obj=>lines.push(headers.map(h=>{
+      const v=String(obj[h]||'');
+      return v.includes(',')?`"${v}"`:v;
+    }).join(',')));
+    showResult('csvJsonResult',lines.join('\n'),'copyCsvBtn');
+    toast(`转换完成: ${arr.length} 条记录`);
+  }catch(e){toast('JSON格式错误：'+e.message);}
+}
+
+// === TEXT DEDUP/SORT ===
+function getTextLines(){return document.getElementById('textInput').value.split('\n').map(l=>l.trim()).filter(l=>l)}
+function setTextResult(lines){showResult('textResult',lines.join('\n'),'copyTextBtn')}
+function dedupText(){const lines=getTextLines();const unique=[...new Set(lines)];setTextResult(unique);toast(`去重: ${lines.length}→${unique.length} 条`)}
+function sortText(dir){
+  const lines=getTextLines();
+  lines.sort((a,b)=>dir==='asc'?a.localeCompare(b,'zh'):b.localeCompare(a,'zh'));
+  setTextResult(lines);toast(`排序完成: ${lines.length} 条`);
+}
+function countText(){
+  const lines=getTextLines();
+  const count={};lines.forEach(l=>{count[l]=(count[l]||0)+1});
+  const result=Object.entries(count).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${v}次 - ${k}`);
+  setTextResult(result);toast(`统计完成: ${lines.length} 条, ${Object.keys(count).length} 种`);
+}
+
+// === REGEX ===
+function regexReplace(){
+  const input=document.getElementById('regexInput').value;
+  const pattern=document.getElementById('regexPattern').value;
+  const replace=document.getElementById('regexReplace').value;
+  if(!input||!pattern){toast('请输入文本和正则表达式');return}
+  try{
+    const re=new RegExp(pattern,'g');
+    const result=input.replace(re,replace);
+    showResult('regexResult',result,'copyRegexBtn');
+    toast(`替换完成: ${(input.match(re)||[]).length} 处`);
+  }catch(e){toast('正则表达式错误：'+e.message);}
+}
+function regexExtract(){
+  const input=document.getElementById('regexInput').value;
+  const pattern=document.getElementById('regexPattern').value;
+  if(!input||!pattern){toast('请输入文本和正则表达式');return}
+  try{
+    const re=new RegExp(pattern,'g');
+    const matches=input.match(re)||[];
+    showResult('regexResult',matches.join('\n'),'copyRegexBtn');
+    toast(`提取 ${matches.length} 个匹配项`);
+  }catch(e){toast('正则表达式错误：'+e.message);}
+}
+function regexTest(){
+  const pattern=document.getElementById('regexPattern').value;
+  if(!pattern){toast('请输入正则表达式');return}
+  try{new RegExp(pattern);toast('✅ 正则表达式有效');}catch(e){toast('❌ 正则错误：'+e.message);}
+}
+
+// === FORMATTER ===
+function formatJSON(){
+  const input=document.getElementById('sqlInput').value.trim();
+  if(!input){toast('请输入JSON');return}
+  try{const obj=JSON.parse(input);showResult('sqlResult',JSON.stringify(obj,null,2),'copySqlBtn');toast('JSON格式化完成');}
+  catch(e){toast('JSON格式错误');}
+}
+function formatSQL(){
+  const input=document.getElementById('sqlInput').value.trim();
+  if(!input){toast('请输入SQL');return}
+  const formatted=input.replace(/\s+/g,' ').replace(/select/gi,'\nSELECT').replace(/from/gi,'\nFROM').replace(/where/gi,'\nWHERE').replace(/order by/gi,'\nORDER BY').replace(/group by/gi,'\nGROUP BY').replace(/having/gi,'\nHAVING').replace(/limit/gi,'\nLIMIT').replace(/join/gi,'\nJOIN').replace(/left join/gi,'\nLEFT JOIN').replace(/inner join/gi,'\nINNER JOIN').replace(/on /gi,'\n  ON ').replace(/set /gi,'\nSET ').replace(/values/gi,'\nVALUES').replace(/,/g,',\n  ').replace(/\(\n/g,'(').replace(/\n\s*\n/g,'\n');
+  showResult('sqlResult',formatted.trim(),'copySqlBtn');toast('SQL格式化完成');
+}
+function minifyCode(){
+  const input=document.getElementById('sqlInput').value.trim();
+  if(!input){toast('请输入内容');return}
+  showResult('sqlResult',input.replace(/\s+/g,' ').trim(),'copySqlBtn');toast('压缩完成');
+}
+
+// === COLUMN EXTRACT ===
+function extractColumns(){
+  const input=document.getElementById('colInput').value.trim();
+  const idxStr=document.getElementById('colIndex').value.trim();
+  const sep=document.getElementById('colSep').value||',';
+  if(!input||!idxStr){toast('请输入数据和列序号');return}
+  const indices=idxStr.split(',').map(s=>parseInt(s.trim())-1).filter(i=>i>=0);
+  const lines=input.split('\n').filter(l=>l.trim());
+  const result=lines.map(line=>{
+    const cols=line.split(sep);
+    return indices.map(i=>cols[i]||'').join(sep);
+  });
+  showResult('colResult',result.join('\n'),'copyColBtn');
+  toast(`提取完成: ${result.length} 行, ${indices.length} 列`);
+}
+
+// === WORD COUNT ===
+function updateWordCount(){
+  const text=document.getElementById('wcInput').value;
+  const cnChars=(text.match(/[一-鿿]/g)||[]).length;
+  const totalChars=text.length;
+  const enWords=(text.match(/[a-zA-Z]+/g)||[]).length;
+  const lines=text.split('\n').filter(l=>l.trim()).length;
+  const el=document.getElementById('wcResult');
+  el.innerHTML=`
+    <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">中文字数: <b>${cnChars}</b></span>
+    <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">总字符数: <b>${totalChars}</b></span>
+    <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">英文单词: <b>${enWords}</b></span>
+    <span style="background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;">有效行数: <b>${lines}</b></span>
+  `;
+}
+
+// === IMAGE TOOLS ===
+let imgFiles=[];
+
+function handleImages(files){
+  imgFiles=[...files];
+  const preview=document.getElementById('imgPreview');
+  preview.innerHTML=imgFiles.map((f,i)=>`<div style="text-align:center;font-size:11px;width:60px;"><img src="${URL.createObjectURL(f)}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;"><span>${f.name.slice(0,8)}</span></div>`).join('');
+  toast(`已选择 ${imgFiles.length} 张图片`);
+}
+
+// Drag and drop
+document.addEventListener('DOMContentLoaded',()=>{
+  const zone=document.getElementById('imgDropZone');
+  if(!zone)return;
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.classList.remove('dragover');
+    handleImages(e.dataTransfer.files);
+  });
+});
+
+function batchConvert(){
+  if(!imgFiles.length){toast('请先选择图片');return}
+  const format=document.getElementById('imgFormat').value;
+  const quality=parseFloat(document.getElementById('imgQuality').value)||0.8;
+  const result=document.getElementById('imgResult');
+  result.style.display='block';
+  result.textContent='转换中...';
+  let completed=0;
+  const downloads=[];
+  imgFiles.forEach((file,i)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+      canvas.toBlob(blob=>{
+        const url=URL.createObjectURL(blob);
+        const newName=file.name.replace(/\.[^.]+$/,'.'+format);
+        downloads.push({url,name:newName});
+        completed++;
+        if(completed===imgFiles.length){
+          const html=downloads.map(d=>`<div style="margin:4px 0;"><a href="${d.url}" download="${d.name}" style="color:var(--accent2);">📥 ${d.name}</a></div>`).join('');
+          result.innerHTML=html;
+          toast(`转换完成: ${imgFiles.length} 张`);
+          // Auto download first one
+          const a=document.createElement('a');a.href=downloads[0].url;a.download=downloads[0].name;
+          document.body.appendChild(a);a.click();document.body.removeChild(a);
+        }
+      },'image/'+format,quality);
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+</script>
+
+</body>
+</html>

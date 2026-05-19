@@ -247,6 +247,10 @@ textarea.input{resize:vertical;min-height:80px;font-family:inherit}
   <div class="header">
     <h1>🛠️ 天天工具箱</h1>
     <p>8款实用工具 · 免费用 · 支持作者持续更新</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
+      <button class="btn btn-outline btn-sm" onclick="shareSite()" style="font-size:11px;">📤 分享给朋友</button>
+      <button class="btn btn-pink btn-sm" onclick="copyAndShare()" style="font-size:11px;">🔗 复制链接</button>
+    </div>
   </div>
 
   <div class="tools-grid" id="toolsGrid">
@@ -285,7 +289,7 @@ textarea.input{resize:vertical;min-height:80px;font-family:inherit}
   </div>
 
   <div class="ad-slot">
-    📢 广告位招租 · 日活5000+ · <a href="javascript:showToast('请通过打赏区联系作者')">合作联系</a>
+    📢 广告位招租 · 日活5000+ · <a href="javascript:showToast('请通过打赏区联系作者')">合作联系</a> | <a href="work.html">💼 接单工具箱</a>
   </div>
 
   <div class="pay-section" id="paySection">
@@ -455,11 +459,12 @@ function drawFortune(){
 
 function shareFortune(){
   const card=document.getElementById('fortuneCard');
-  const text=card?card.innerText.trim():'';
+  const level=card?card.querySelector('.level')?.textContent||'今日运势':'今日运势';
+  const text=`🔮 我今天的运势是【${level}】！你也来测测你的运势？`;
   if(navigator.share){
-    navigator.share({title:'我的今日运势',text:text.slice(0,100)+'... 来自天天工具箱',url:location.href});
+    navigator.share({title:'我的今日运势',text:text,url:location.href});
   }else{
-    navigator.clipboard.writeText(text+' 来自天天工具箱').then(()=>toast('运势已复制，去朋友圈粘贴分享'));
+    navigator.clipboard.writeText(text+' '+location.href).then(()=>toast('运势已复制，去朋友圈粘贴分享'));
   }
 }
 
@@ -718,6 +723,27 @@ function initTool(n){
   if(n==='chat')renderChat();
   if(n==='quiz')showQuiz();
   if(n==='fortune'){} // nothing
+}
+
+// === SHARE & VIRAL ===
+function shareSite(){
+  const text='我在用【天天工具箱】超好用！聊天截图生成、运势测试、人格测试、抽签…全部免费🆓';
+  if(navigator.share){
+    navigator.share({title:'天天工具箱 - 实用工具集',text:text,url:location.href});
+  }else{
+    navigator.clipboard.writeText(text+' '+location.href).then(()=>toast('已复制，去朋友圈/微信群分享'));
+  }
+}
+function copyAndShare(){
+  navigator.clipboard.writeText('🔗 天天工具箱：'+location.href+'\n聊天截图·运势·抽签·番茄钟·全免费').then(()=>toast('链接已复制，去分享吧'));
+}
+function shareResult(title,result){
+  const text=`我在天天工具箱测出了【${result}】！你也来试试？`;
+  if(navigator.share){
+    navigator.share({title:title,text:text,url:location.href});
+  }else{
+    navigator.clipboard.writeText(text+' '+location.href).then(()=>toast('结果已复制，去分享'));
+  }
 }
 
 // === Service Worker (basic) ===
