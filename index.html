@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="天天工具箱">
+<meta name="description" content="免费实用在线工具集：聊天截图生成、随机抽签、运势测试、番茄钟、文案模板、二维码、倒计时">
+<meta property="og:title" content="天天工具箱 - 实用在线工具集">
+<meta property="og:description" content="聊天截图生成·运势测试·抽签·番茄钟·文案模板·全部免费">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<title>天天工具箱</title>
+<style>
+:root {
+  --bg:#0f0f12; --card:#1a1a20; --card2:#22222b; --text:#eeeef2;
+  --text2:#888896; --accent:#6366f1; --accent2:#818cf8; --border:#2a2a35;
+  --radius:14px; --radius-sm:10px; --success:#22c55e; --warning:#f59e0b;
+  --danger:#ef4444; --pink:#ec4899; --orange:#f97316;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;
+  -webkit-tap-highlight-color:transparent;
+}
+.app{max-width:480px;margin:0 auto;padding:16px;padding-bottom:120px}
+
+.header{text-align:center;padding:24px 0 8px}
+.header h1{font-size:26px;font-weight:700;letter-spacing:-0.5px}
+.header p{color:var(--text2);font-size:13px;margin-top:6px}
+
+/* Tool Grid */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tool-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.tool-card:active{transform:scale(.97);background:var(--card2)}
+.tool-card .icon{font-size:28px;margin-bottom:6px}
+.tool-card .name{font-size:14px;font-weight:600}
+.tool-card .desc{font-size:11px;color:var(--text2);margin-top:2px}
+.tool-card .badge{
+  position:absolute;top:10px;right:10px;font-size:10px;color:#fff;
+  padding:2px 8px;border-radius:99px;font-weight:600;
+}
+.badge-hot{background:var(--danger)}
+.badge-new{background:var(--success)}
+.badge-pro{background:var(--accent)}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:100;align-items:flex-end;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--card);border-radius:var(--radius) var(--radius) 0 0;
+  width:100%;max-width:480px;max-height:88vh;max-height:88dvh;
+  overflow-y:auto;padding:20px 16px 36px;
+  animation:slideUp .25s ease-out;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-header h2{font-size:18px}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;background:var(--card2);
+  border:none;color:var(--text);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 20px;border-radius:var(--radius-sm);border:none;
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent);color:#fff;width:100%}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-warn{background:var(--warning);color:#000;width:100%}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-block{width:100%}
+
+/* Input */
+.input{
+  width:100%;padding:10px 14px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--card2);color:var(--text);
+  font-size:14px;outline:none;transition:border-color .15s;
+}
+.input:focus{border-color:var(--accent)}
+textarea.input{resize:vertical;min-height:80px;font-family:inherit}
+
+/* Donate */
+.pay-section{
+  margin-top:20px;padding:18px;background:linear-gradient(135deg,#1e1b4b,#1a1a20);
+  border-radius:var(--radius);border:1px solid rgba(99,102,241,.3);text-align:center;
+}
+.pay-section h3{font-size:15px;margin-bottom:2px}
+.pay-section .sub{font-size:11px;color:var(--text2);margin-bottom:10px}
+.pay-qr{
+  width:160px;height:160px;margin:0 auto 10px;border-radius:var(--radius-sm);
+  background:var(--card2);display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--text2);border:2px dashed var(--border);
+  flex-direction:column;gap:4px;
+}
+.pay-qr img{width:100%;height:100%;object-fit:contain;border-radius:var(--radius-sm)}
+.pay-amounts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pay-amount{
+  padding:7px 14px;border-radius:99px;border:1px solid var(--border);
+  background:var(--card2);color:var(--text);font-size:12px;cursor:pointer;font-weight:600;
+}
+.pay-amount.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+.pay-tip{font-size:11px;color:var(--text2);margin-top:8px}
+
+/* Toast */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%);
+  background:var(--success);color:#fff;padding:8px 20px;
+  border-radius:99px;font-size:13px;font-weight:600;
+  z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.toast.show{opacity:1}
+
+/* Timer */
+.timer-display{
+  font-size:64px;font-weight:200;text-align:center;
+  font-family:"SF Mono","Menlo",monospace;margin:16px 0;letter-spacing:3px;
+  font-variant-numeric:tabular-nums;
+}
+.timer-presets{display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.timer-preset{
+  padding:6px 14px;border-radius:99px;border:1px solid var(--border);
+  background:transparent;color:var(--text2);font-size:12px;cursor:pointer;
+}
+.timer-preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.timer-ctrls{display:flex;gap:8px;justify-content:center}
+
+/* Lottery */
+.lottery-result{
+  text-align:center;font-size:28px;font-weight:700;margin:16px 0;
+  min-height:40px;color:var(--accent2);transition:transform .1s;
+}
+.lottery-items{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lottery-tag{
+  padding:4px 10px;border-radius:99px;background:var(--card2);
+  font-size:12px;display:flex;align-items:center;gap:4px;
+}
+.lottery-tag button{background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px;padding:0 2px}
+
+/* Chat */
+.chat-preview{
+  background:#ededed;border-radius:var(--radius);padding:14px;
+  font-family:"PingFang SC","Helvetica Neue",sans-serif;min-height:120px;
+  position:relative;
+}
+.chat-preview.watermarked::after{
+  content:"天天工具箱·免费版";position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:rgba(0,0,0,.08);font-weight:900;letter-spacing:4px;
+  pointer-events:none;transform:rotate(-20deg);
+}
+.chat-bubble{
+  max-width:75%;margin:6px 0;padding:9px 12px;border-radius:4px;
+  font-size:14px;line-height:1.5;word-break:break-word;position:relative;
+}
+.chat-bubble.me{background:#95ec69;margin-left:auto;border-radius:8px 2px 8px 8px}
+.chat-bubble.you{background:#fff;margin-right:auto;border-radius:2px 8px 8px 8px}
+.chat-bubble .ctime{font-size:10px;color:#999;margin-top:3px;text-align:right}
+.chat-sys{text-align:center;color:#999;font-size:11px;margin:8px 0}
+
+/* Quiz */
+.quiz-q{margin:16px 0}
+.quiz-q h3{font-size:15px;margin-bottom:12px;line-height:1.5}
+.quiz-opt{
+  display:block;width:100%;padding:12px 14px;margin:8px 0;
+  border:2px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--card2);color:var(--text);font-size:14px;cursor:pointer;
+  text-align:left;transition:all .15s;
+}
+.quiz-opt:active,.quiz-opt:hover{border-color:var(--accent);background:var(--card)}
+.quiz-result-box{text-align:center;padding:20px}
+.quiz-result-box .big-emoji{font-size:64px;margin-bottom:8px}
+.quiz-result-box h3{font-size:20px;margin-bottom:8px}
+.quiz-result-box p{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.quiz-result-box .locked{
+  padding:12px;background:var(--card2);border-radius:var(--radius-sm);
+  margin:12px 0;filter:blur(5px);user-select:none;pointer-events:none;
+}
+
+/* Fortune */
+.fortune-card{
+  text-align:center;padding:20px;background:var(--card2);
+  border-radius:var(--radius);border:1px solid var(--border);margin:12px 0;
+}
+.fortune-card .stars{font-size:40px;margin-bottom:4px}
+.fortune-card .level{font-size:28px;font-weight:700;color:var(--warning)}
+.fortune-card .advice{font-size:13px;color:var(--text2);margin-top:6px;line-height:1.5}
+.fortune-actions{display:flex;gap:8px;margin-top:12px}
+
+/* Templates */
+.tpl-card{
+  background:var(--card2);border-radius:var(--radius-sm);padding:12px;margin:8px 0;
+  border:1px solid var(--border);cursor:pointer;
+}
+.tpl-card:active{background:var(--card)}
+.tpl-card .tpl-title{font-weight:600;font-size:13px}
+.tpl-card .tpl-preview{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.4}
+
+/* Countdown */
+.cd-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cd-item{text-align:center;min-width:60px}
+.cd-item .cd-num{font-size:38px;font-weight:200;font-family:"SF Mono","Menlo",monospace}
+.cd-item .cd-label{font-size:11px;color:var(--text2)}
+
+/* Vip banner */
+.vip-banner{
+  margin:8px 0;padding:10px 14px;border-radius:var(--radius-sm);
+  background:linear-gradient(135deg,rgba(236,72,153,.15),rgba(99,102,241,.15));
+  border:1px solid rgba(236,72,153,.25);text-align:center;
+  font-size:12px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.vip-banner .vip-btn{
+  padding:4px 12px;border-radius:99px;background:var(--pink);
+  color:#fff;font-size:11px;font-weight:600;border:none;cursor:pointer;
+}
+
+/* Ad */
+.ad-slot{
+  margin:14px 0;padding:18px;background:var(--card);
+  border:1px dashed var(--border);border-radius:var(--radius-sm);
+  text-align:center;font-size:11px;color:var(--text2);
+}
+.ad-slot a{color:var(--accent2);text-decoration:none}
+
+/* Responsive */
+@media(max-width:380px){.tools-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="header">
+    <h1>🛠️ 天天工具箱</h1>
+    <p>8款实用工具 · 免费用 · 支持作者持续更新</p>
+  </div>
+
+  <div class="tools-grid" id="toolsGrid">
+    <div class="tool-card" onclick="openTool('chat')">
+      <div class="icon">💬</div><div class="name">聊天截图生成</div>
+      <div class="desc">微信风格·以假乱真</div><span class="badge badge-hot">热门</span>
+    </div>
+    <div class="tool-card" onclick="openTool('fortune')">
+      <div class="icon">🔮</div><div class="name">今日运势</div>
+      <div class="desc">每日一签·逢凶化吉</div><span class="badge badge-new">新品</span>
+    </div>
+    <div class="tool-card" onclick="openTool('quiz')">
+      <div class="icon">🧠</div><div class="name">人格测试</div>
+      <div class="desc">MBTI风格·认识自己</div><span class="badge badge-hot">热门</span>
+    </div>
+    <div class="tool-card" onclick="openTool('lottery')">
+      <div class="icon">🎲</div><div class="name">随机抽签</div>
+      <div class="desc">决策助手·聚会必备</div>
+    </div>
+    <div class="tool-card" onclick="openTool('timer')">
+      <div class="icon">⏱️</div><div class="name">专注番茄钟</div>
+      <div class="desc">番茄工作法·提效利器</div>
+    </div>
+    <div class="tool-card" onclick="openTool('templates')">
+      <div class="icon">📝</div><div class="name">文案模板库</div>
+      <div class="desc">小红书·朋友圈·营销</div>
+    </div>
+    <div class="tool-card" onclick="openTool('qrcode')">
+      <div class="icon">📱</div><div class="name">二维码生成</div>
+      <div class="desc">链接转码·一键下载</div>
+    </div>
+    <div class="tool-card" onclick="openTool('countdown')">
+      <div class="icon">📅</div><div class="name">倒计时器</div>
+      <div class="desc">纪念日·节假·deadline</div>
+    </div>
+  </div>
+
+  <div class="ad-slot">
+    📢 广告位招租 · 日活5000+ · <a href="javascript:showToast('请通过打赏区联系作者')">合作联系</a>
+  </div>
+
+  <div class="pay-section" id="paySection">
+    <h3>❤️ 支持作者</h3>
+    <p class="sub">你的打赏帮助我们持续开发和维护</p>
+    <div class="pay-qr" id="payQr">
+      <span>📷</span>
+      <span>替换为你的收款码</span>
+    </div>
+    <div class="pay-amounts">
+      <span class="pay-amount" onclick="pickAmount(this,'1')">¥1</span>
+      <span class="pay-amount" onclick="pickAmount(this,'5')">¥5</span>
+      <span class="pay-amount checked" onclick="pickAmount(this,'10')">¥10</span>
+      <span class="pay-amount" onclick="pickAmount(this,'20')">¥20</span>
+      <span class="pay-amount" onclick="pickAmount(this,'50')">¥50</span>
+    </div>
+    <p class="pay-tip">打赏后截图发给作者，获取高级功能解锁码</p>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === GLOBAL STATE ===
+let timerInterval=null,timerSecs=0,timerOn=false;
+let lotteryItems=['看电影','吃火锅','打游戏','学习','健身','睡觉'];
+let chatMsgs=[];
+let cdInterval=null;
+let paid=false;
+
+// === MODAL ===
+function openTool(n){
+  const o=document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent={
+    chat:'💬 聊天截图生成',fortune:'🔮 今日运势',quiz:'🧠 人格测试',
+    lottery:'🎲 随机抽签',timer:'⏱️ 番茄钟',templates:'📝 文案模板库',
+    qrcode:'📱 二维码生成',countdown:'📅 倒计时器'
+  }[n]||'';
+  document.getElementById('modalBody').innerHTML={
+    chat:chatHTML,fortune:fortuneHTML,quiz:quizHTML,
+    lottery:lotteryHTML,timer:timerHTML,templates:tplHTML,
+    qrcode:qrHTML,countdown:cdHTML
+  }[n]();
+  o.classList.add('active');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>initTool(n),50);
+}
+
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modalOverlay'))return;
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow='';
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;timerOn=false}
+  if(cdInterval){clearInterval(cdInterval);cdInterval=null}
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// === TOAST ===
+function toast(m){
+  const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+// === PAYMENT ===
+function pickAmount(el,amt){
+  document.querySelectorAll('.pay-amount').forEach(a=>a.classList.remove('checked'));
+  el.classList.add('checked');
+}
+
+function payWall(msg){
+  toast('🔒 打赏后解锁：'+msg);
+  closeModal();
+  setTimeout(()=>document.getElementById('paySection').scrollIntoView({behavior:'smooth'}),300);
+}
+
+// === CHAT ===
+function chatHTML(){return `
+<div class="vip-banner">💎 无水印导出 + 自定义头像/时间 → <button class="vip-btn" onclick="payWall('聊天截图高级功能')">打赏解锁 ¥1</button></div>
+<div style="display:flex;gap:8px;margin-bottom:8px;">
+  <input class="input" id="chatName" placeholder="对方昵称" value="小明" style="flex:1">
+  <input class="input" id="chatText" placeholder="消息内容..." style="flex:2" onkeydown="if(event.key==='Enter')addChat('you')">
+  <button class="btn btn-primary btn-sm" onclick="addChat('you')">对方</button>
+</div>
+<div style="display:flex;gap:8px;margin-bottom:8px;">
+  <input class="input" id="chatTextMe" placeholder="我的消息..." style="flex:1" onkeydown="if(event.key==='Enter')addChat('me')">
+  <button class="btn btn-outline btn-sm" onclick="addChat('me')">我说</button>
+</div>
+<div class="chat-preview watermarked" id="chatPreview" style="max-height:350px;overflow-y:auto;">
+  <div class="chat-sys">12:00</div>
+  <p style="text-align:center;color:#ccc;padding:30px;font-size:13px;">添加消息来生成截图</p>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;">
+  <button class="btn btn-outline btn-sm" onclick="chatMsgs=[];renderChat();toast('已清空')">清空</button>
+  <button class="btn btn-primary btn-sm" onclick="toast('📸 请长按上方预览区截图保存')">导出截图</button>
+  <button class="btn btn-pink btn-sm" onclick="payWall('无水印高清导出')">去水印 ¥1</button>
+</div>`}
+
+function addChat(type){
+  const nameEl=document.getElementById('chatName');
+  const textEl=type==='you'?document.getElementById('chatText'):document.getElementById('chatTextMe');
+  const text=textEl.value.trim();
+  if(!text)return;
+  chatMsgs.push({type,text,name:nameEl.value.trim()||'好友',time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})});
+  renderChat();textEl.value='';textEl.focus();
+}
+
+function renderChat(){
+  const p=document.getElementById('chatPreview');
+  if(!p)return;
+  if(chatMsgs.length===0){
+    p.innerHTML='<div class="chat-sys">12:00</div><p style="text-align:center;color:#ccc;padding:30px;font-size:13px;">添加消息来生成截图</p>';
+    return;
+  }
+  let h='<div class="chat-sys">今天 12:00</div>';
+  chatMsgs.forEach((m,i)=>{
+    h+=`<div class="chat-bubble ${m.type}">${m.text}<div class="ctime">${m.time}</div></div>`;
+  });
+  p.innerHTML=h;
+  p.scrollTop=p.scrollHeight;
+}
+
+// === FORTUNE ===
+const fortunes=[
+  {stars:5,level:'大吉大利',color:'#f59e0b',advice:'今天好运爆棚，做什么都顺。适合开启新计划、表白、签约。幸运数字：8，幸运色：红色。',action:'去表白 / 投简历 / 买彩票'},
+  {stars:4,level:'吉星高照',color:'#22c55e',advice:'运势不错，贵人运强。遇到困难会有人相助。适合社交、谈判、学习新技能。幸运数字：3，幸运色：蓝色。',action:'约朋友吃饭 / 报个课程'},
+  {stars:3,level:'中平',color:'#888896',advice:'平稳的一天，没有大起大落。做好眼前的事，稳扎稳打就是最好的策略。幸运数字：5，幸运色：白色。',action:'整理房间 / 完成待办'},
+  {stars:2,level:'小凶',color:'#f97316',advice:'今天可能有些小波折，保持耐心。避免冲动消费和重大决策。晚上适合独处思考。幸运数字：6，幸运色：黑色。',action:'早睡 / 多喝水 / 别吵架'},
+  {stars:1,level:'诸事不宜',color:'#ef4444',advice:'今天宜低调，忌出头。能拖到明天的事就别今天做。幸运数字：9，幸运色：灰色。',action:'躺平 / 追剧 / 吃好吃的'},
+];
+
+function fortuneHTML(){return `
+<p style="font-size:12px;color:var(--text2);margin-bottom:4px;text-align:center;">✨ 每日运势仅供参考，认真你就输了</p>
+<div id="fortuneCard" class="fortune-card">
+  <div class="stars">🌟🌟🌟🌟🌟</div>
+  <div class="level">点击下方按钮</div>
+  <div class="advice">看看今天的运气如何</div>
+</div>
+<div class="fortune-actions">
+  <button class="btn btn-primary btn-block" onclick="drawFortune()">🎯 查看今日运势</button>
+</div>
+<button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="shareFortune()">📤 分享到朋友圈</button>
+`}
+
+function drawFortune(){
+  const f=fortunes[Math.floor(Math.random()*fortunes.length)];
+  const card=document.getElementById('fortuneCard');
+  if(!card)return;
+  card.innerHTML=`
+    <div class="stars">${'⭐'.repeat(f.stars)}</div>
+    <div class="level" style="color:${f.color}">${f.level}</div>
+    <div class="advice">${f.advice}</div>
+    <div style="margin-top:8px;font-size:12px;color:var(--accent2);">💡 宜：${f.action}</div>
+  `;
+}
+
+function shareFortune(){
+  const card=document.getElementById('fortuneCard');
+  const text=card?card.innerText.trim():'';
+  if(navigator.share){
+    navigator.share({title:'我的今日运势',text:text.slice(0,100)+'... 来自天天工具箱',url:location.href});
+  }else{
+    navigator.clipboard.writeText(text+' 来自天天工具箱').then(()=>toast('运势已复制，去朋友圈粘贴分享'));
+  }
+}
+
+// === QUIZ ===
+const quizData=[
+  {q:'周末朋友约你出去玩，你更喜欢？',opts:['热闹的聚会/唱K','小众的咖啡馆/书店','户外爬山/骑行','宅家看电影/打游戏']},
+  {q:'面对一个困难的工作任务，你会？',opts:['立刻制定计划开始做','先搜集资料再行动','找有经验的人请教','先放一放，deadline再说']},
+  {q:'你更看重恋人的哪个特质？',opts:['外貌/气质','才华/能力','性格/忠诚','经济实力/上进心']},
+  {q:'如果中了500万，第一件事做什么？',opts:['买房买车','辞职环游世界','投资理财','存银行继续上班']},
+  {q:'用一个词形容你自己？',opts:['社牛/外向','社恐/内向','理性/冷静','感性/冲动']},
+];
+const quizResults={
+  '冒险家':'你是一个勇敢无畏的冒险家，永远对新事物充满好奇。你的人生信条是"不试怎么知道"。\n\n💼 适合职业：创业者、旅行博主、导演\n❤️ 恋爱风格：轰轰烈烈，爱就大胆说出来',
+  '艺术家':'你有一颗细腻敏感的心，能发现生活中不为人知的美。你享受独处的时光，也有深刻的思考。\n\n💼 适合职业：设计师、作家、音乐人\n❤️ 恋爱风格：浪漫至死不渝，细节才见真心',
+  '思想家':'你是一个天生的思考者，逻辑清晰，洞察力强。比起社交，你更喜欢研究问题本质。\n\n💼 适合职业：程序员、科学家、律师\n❤️ 恋爱风格：理性但专一，用行动证明爱',
+  '守护者':'你温暖可靠，是朋友眼中最值得信赖的人。你注重家庭和责任，默默承担了很多。\n\n💼 适合职业：医生、教师、公务员\n❤️ 恋爱风格：细水长流，给足安全感',
+};
+let quizAnswers=[];
+
+function quizHTML(){return `
+<div class="vip-banner">💎 解锁详细人格报告(2000字) → <button class="vip-btn" onclick="payWall('人格测试详细报告')">打赏解锁 ¥5</button></div>
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px;">5道题快速了解你的人格类型 | 仅供娱乐</p>
+<div id="quizArea"><div class="quiz-q" id="quizQ"></div></div>
+`}
+
+let qi=0,qa=[];
+function showQuiz(){
+  qi=0;qa=[];
+  const area=document.getElementById('quizQ');
+  if(!area)return;
+  renderQuizQ(area);
+}
+
+function renderQuizQ(area){
+  if(qi>=quizData.length){
+    showQuizResult(area);return;
+  }
+  const q=quizData[qi];
+  area.innerHTML=`<div class="quiz-q"><h3>Q${qi+1}. ${q.q}</h3>${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}</div><div style="text-align:center;font-size:12px;color:var(--text2);">${qi+1}/${quizData.length}</div>`;
+}
+
+function answerQuiz(i){
+  qa.push(i);qi++;
+  const area=document.getElementById('quizQ');
+  if(!area)return;
+  if(qi>=quizData.length)showQuizResult(area);
+  else renderQuizQ(area);
+}
+
+function showQuizResult(area){
+  const score=qa.reduce((a,b)=>a+b,0);
+  const types=Object.keys(quizResults);
+  const type=types[score%types.length];
+  const result=quizResults[type];
+  area.innerHTML=`
+    <div class="quiz-result-box">
+      <div class="big-emoji">${['🦁','🎨','🧠','🛡️'][score%4]}</div>
+      <h3>你是 <span style="color:var(--accent2);">${type}</span></h3>
+      <p>${result}</p>
+      <div class="locked">详细人格报告2000字深度分析内容...</div>
+      <button class="btn btn-pink btn-block" onclick="payWall('解锁${type}详细人格报告')">🔓 打赏 ¥5 解锁完整报告</button>
+      <button class="btn btn-outline btn-block btn-sm" style="margin-top:6px;" onclick="shareQuiz('${type}')">📤 分享测试结果</button>
+      <button class="btn btn-outline btn-block btn-sm" style="margin-top:4px;" onclick="qi=0;qa=[];renderQuizQ(document.getElementById('quizQ'));">🔄 重新测试</button>
+    </div>`;
+}
+
+function shareQuiz(type){
+  const text=`我在天天工具箱测出是【${type}】，你也来测测？`;
+  if(navigator.share){
+    navigator.share({title:'我的人格类型',text:text,url:location.href});
+  }else{
+    navigator.clipboard.writeText(text+' '+location.href).then(()=>toast('已复制，去朋友圈分享'));
+  }
+}
+
+// === LOTTERY ===
+function lotteryHTML(){return `
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px;">输入选项，随机抽取。可用于日常决策、聚会游戏。</p>
+<div style="display:flex;gap:8px;">
+  <input class="input" id="lotInput" placeholder="添加选项..." onkeydown="if(event.key==='Enter')addLItem()">
+  <button class="btn btn-primary btn-sm" onclick="addLItem()">添加</button>
+</div>
+<div class="lottery-items" id="lotteryItems"></div>
+<div class="lottery-result" id="lotteryResult">🎯</div>
+<button class="btn btn-primary btn-block" onclick="runLottery()" style="font-size:16px;padding:12px;">🎲 开始抽签</button>
+<div style="display:flex;gap:8px;margin-top:8px;">
+  <button class="btn btn-outline btn-sm" onclick="resetL();toast('已恢复默认')">重置</button>
+  <button class="btn btn-outline btn-sm" onclick="document.getElementById('lotInput').focus()">继续添加</button>
+</div>
+<div style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center;">💡 打赏解锁：不重复抽取、权重设置</div>`}
+
+function addLItem(){
+  const inp=document.getElementById('lotInput');const v=inp.value.trim();
+  if(!v)return;lotteryItems.push(v);inp.value='';renderLItems();
+}
+function removeLItem(i){lotteryItems.splice(i,1);renderLItems();}
+function renderLItems(){
+  const c=document.getElementById('lotteryItems');
+  if(c)c.innerHTML=lotteryItems.map((t,i)=>`<span class="lottery-tag">${t}<button onclick="removeLItem(${i})">×</button></span>`).join('');
+}
+function resetL(){lotteryItems=['看电影','吃火锅','打游戏','学习','健身','睡觉'];renderLItems();document.getElementById('lotteryResult').textContent='🎯';}
+function runLottery(){
+  if(!lotteryItems.length){toast('请先添加选项');return}
+  const r=document.getElementById('lotteryResult');if(!r)return;
+  let c=0;const max=20;
+  const iv=setInterval(()=>{
+    r.textContent=lotteryItems[Math.floor(Math.random()*lotteryItems.length)];
+    r.style.transform=`scale(${1+Math.random()*.12})`;c++;
+    if(c>=max){clearInterval(iv);r.style.transform='scale(1.15)';r.style.color='var(--accent2)';setTimeout(()=>{r.style.transform='scale(1)'},300);}
+  },80);
+}
+
+// === TIMER ===
+function timerHTML(){return `
+<div class="timer-presets" id="timerPresets">
+  <button class="timer-preset active" onclick="setTimer(25*60,this)">🍅 25分钟</button>
+  <button class="timer-preset" onclick="setTimer(5*60,this)">☕ 5分钟</button>
+  <button class="timer-preset" onclick="setTimer(45*60,this)">📚 45分钟</button>
+  <button class="timer-preset" onclick="setTimer(10*60,this)">🧘 10分钟</button>
+</div>
+<div class="timer-display" id="timerDisplay">25:00</div>
+<div class="timer-ctrls">
+  <button class="btn btn-primary" id="timerBtn" onclick="toggleTimer()" style="min-width:100px;">▶ 开始</button>
+  <button class="btn btn-outline btn-sm" onclick="resetTimer()">↺ 重置</button>
+</div>
+<div style="text-align:center;margin-top:12px;font-size:11px;color:var(--text2);">🍅 番茄工作法：专注25分钟，休息5分钟<br>💡 打赏解锁：自定义时长、专注统计</div>`}
+
+function setTimer(s,el){
+  if(timerOn){clearInterval(timerInterval);timerInterval=null;timerOn=false}
+  timerSecs=s;
+  document.querySelectorAll('#timerPresets .timer-preset').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  updateTD();
+  const btn=document.getElementById('timerBtn');if(btn)btn.textContent='▶ 开始';
+}
+function updateTD(){
+  const m=Math.floor(timerSecs/60),s=timerSecs%60;
+  const d=document.getElementById('timerDisplay');if(d)d.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function toggleTimer(){
+  const btn=document.getElementById('timerBtn');if(!btn)return;
+  if(timerOn){
+    clearInterval(timerInterval);timerInterval=null;timerOn=false;btn.textContent='▶ 继续';
+  }else{
+    timerOn=true;btn.textContent='⏸ 暂停';
+    timerInterval=setInterval(()=>{
+      if(timerSecs>0){timerSecs--;updateTD();}
+      else{
+        clearInterval(timerInterval);timerInterval=null;timerOn=false;btn.textContent='▶ 开始';
+        toast('⏰ 时间到！');
+        if(Notification.permission==='default')Notification.requestPermission();
+        else if(Notification.permission==='granted')new Notification('番茄钟',{body:'时间到！休息一下吧~'});
+      }
+    },1000);
+  }
+}
+function resetTimer(){
+  if(timerOn){clearInterval(timerInterval);timerInterval=null;timerOn=false}
+  const btn=document.getElementById('timerBtn');if(btn)btn.textContent='▶ 开始';
+  updateTD();
+}
+
+// === TEMPLATES ===
+const templates=[
+  {title:'🔥 小红书种草文案',preview:'救命！这个东西也太好用了吧😭✨\n姐妹们给我冲！！！绝绝子！\n#好物分享 #种草 #日常好物'},
+  {title:'📱 朋友圈日常文案',preview:'今日份快乐已送达📮\n生活明朗，万物可爱☀️\n#日常碎片 #生活不易也要微笑'},
+  {title:'💰 产品卖点文案',preview:'【限时特惠】\n🔥 全网最低价 💯 品质保证\n🚀 限时包邮 手慢无！\n点击下单👇'},
+  {title:'🎬 短视频爆款文案',preview:'你绝对想不到...\n点赞收藏，不然刷着刷着就没了！\n#干货 #教程 #涨知识'},
+  {title:'🎊 节日祝福文案',preview:'🎊 新年快乐！\n愿你岁岁常欢愉，年年皆胜意✨\n#2026 #新年祝福'},
+  {title:'👔 招聘JD文案',preview:'📢 我们招人啦！\n✅ 五险一金 ✅ 周末双休\n✅ 零食自由 ✅ 氛围超好\n期待你的加入！'},
+];
+
+function tplHTML(){return `
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px;">精选热门文案，点击复制。打赏解锁全套50+模板。</p>
+<input class="input" id="tplSearch" placeholder="搜索文案模板..." oninput="filterTpl()" style="margin-bottom:10px;">
+<div id="tplList">${templates.map((t,i)=>`<div class="tpl-card" onclick="copyTpl(${i})"><div class="tpl-title">${t.title}</div><div class="tpl-preview">${t.preview.replace(/\n/g,'<br>')}</div><button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="event.stopPropagation();copyTpl(${i})">📋 复制</button></div>`).join('')}</div>
+<button class="btn btn-warn btn-block" style="margin-top:8px;" onclick="payWall('解锁50+高级文案模板')">⭐ 解锁全部模板 ¥5</button>`}
+
+function filterTpl(){
+  const q=document.getElementById('tplSearch')?.value?.toLowerCase()||'';
+  const c=document.getElementById('tplList');if(!c)return;
+  const f=templates.filter(t=>t.title.includes(q)||t.preview.includes(q));
+  c.innerHTML=f.length?f.map((t,i)=>`<div class="tpl-card" onclick="copyTpl(${templates.indexOf(t)})"><div class="tpl-title">${t.title}</div><div class="tpl-preview">${t.preview.replace(/\n/g,'<br>')}</div><button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="event.stopPropagation();copyTpl(${templates.indexOf(t)})">📋 复制</button></div>`).join(''):'<p style="text-align:center;color:var(--text2);padding:20px;">未找到</p>';
+}
+function copyTpl(i){navigator.clipboard.writeText(templates[i].preview).then(()=>toast('已复制到剪贴板'));}
+
+// === QR CODE ===
+function qrHTML(){return `
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px;">输入链接或文本，生成二维码图片。</p>
+<input class="input" id="qrInput" placeholder="输入链接或文本..." value="https://">
+<button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="genQR()">生成二维码</button>
+<div style="text-align:center;margin-top:16px;" id="qrResult">
+  <div id="qrImg" style="width:200px;height:200px;margin:0 auto;border-radius:var(--radius-sm);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2);border:1px solid var(--border);">输入内容后点击生成</div>
+</div>
+<button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="downloadQR()">📥 下载二维码</button>
+<div style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center;">💡 打赏解锁：Logo嵌入、自定义颜色</div>`}
+
+function genQR(){
+  const t=document.getElementById('qrInput')?.value?.trim();
+  if(!t||t==='https://'){toast('请输入内容');return}
+  const img=document.getElementById('qrImg');
+  if(img)img.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(t)}" style="width:200px;height:200px;border-radius:8px;" onerror="this.parentElement.innerHTML='生成失败'">`;
+}
+function downloadQR(){
+  const img=document.querySelector('#qrImg img');
+  if(!img){toast('请先生成二维码');return}
+  const a=document.createElement('a');a.href=img.src;a.download='qrcode.png';a.click();toast('下载中...');
+}
+
+// === COUNTDOWN ===
+function cdHTML(){return `
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px;">设置目标日期，实时显示剩余时间。</p>
+<div style="display:flex;gap:8px;margin-bottom:8px;">
+  <input class="input" type="text" id="cdTitle" placeholder="事件名称" value="元旦" style="flex:1">
+  <input class="input" type="date" id="cdDate" style="flex:1">
+</div>
+<button class="btn btn-primary btn-block" onclick="startCD()">开始倒计时</button>
+<div style="text-align:center;margin-top:16px;" id="cdResult">
+  <div style="font-size:13px;color:var(--text2);">设置一个日期开始倒计时</div>
+</div>
+<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+  <button class="btn btn-outline btn-sm" onclick="quickCD('除夕','2027-01-26')">除夕</button>
+  <button class="btn btn-outline btn-sm" onclick="quickCD('七夕','2026-08-29')">七夕</button>
+  <button class="btn btn-outline btn-sm" onclick="quickCD('国庆','2026-10-01')">国庆</button>
+  <button class="btn btn-outline btn-sm" onclick="quickCD('元旦','2027-01-01')">元旦</button>
+</div>
+<div style="font-size:11px;color:var(--text2);margin-top:8px;text-align:center;">💡 打赏解锁：多个倒计时、桌面通知</div>`}
+
+function startCD(){
+  const title=document.getElementById('cdTitle')?.value?.trim()||'目标日期';
+  const ds=document.getElementById('cdDate')?.value;
+  if(!ds){toast('请选择日期');return}
+  runCD(title,new Date(ds+'T00:00:00'));
+}
+function quickCD(title,ds){
+  const tEl=document.getElementById('cdTitle');const dEl=document.getElementById('cdDate');
+  if(tEl)tEl.value=title;if(dEl)dEl.value=ds;
+  runCD(title,new Date(ds+'T00:00:00'));
+}
+function runCD(title,target){
+  if(cdInterval)clearInterval(cdInterval);
+  function upd(){
+    const diff=target-new Date();
+    const r=document.getElementById('cdResult');if(!r){clearInterval(cdInterval);return}
+    if(diff<=0){r.innerHTML=`<div style="font-size:24px;font-weight:700;color:var(--accent2);">🎉 ${title}已经到来！</div>`;clearInterval(cdInterval);return}
+    const d=Math.floor(diff/864e5),h=Math.floor((diff%864e5)/36e5),m=Math.floor((diff%36e5)/6e4),s=Math.floor((diff%6e4)/1e3);
+    r.innerHTML=`<div style="font-size:15px;font-weight:600;margin-bottom:8px;">距离 <span style="color:var(--accent2);">${title}</span> 还有</div><div class="cd-grid"><div class="cd-item"><div class="cd-num">${d}</div><div class="cd-label">天</div></div><div class="cd-item"><div class="cd-num">${String(h).padStart(2,'0')}</div><div class="cd-label">时</div></div><div class="cd-item"><div class="cd-num">${String(m).padStart(2,'0')}</div><div class="cd-label">分</div></div><div class="cd-item"><div class="cd-num">${String(s).padStart(2,'0')}</div><div class="cd-label">秒</div></div></div>`;
+  }
+  upd();cdInterval=setInterval(upd,1000);
+}
+
+// === INIT ===
+function initTool(n){
+  if(n==='lottery')renderLItems();
+  if(n==='timer'){timerSecs=25*60;updateTD();}
+  if(n==='chat')renderChat();
+  if(n==='quiz')showQuiz();
+  if(n==='fortune'){} // nothing
+}
+
+// === Service Worker (basic) ===
+if('serviceWorker' in navigator){
+  // Could register a sw for offline caching
+}
+</script>
+
+</body>
+</html>
